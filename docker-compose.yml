@@ -1,0 +1,21 @@
+services:
+  faulty-app:
+    build: .
+    container_name: opstronic-faulty-app
+    ports:
+      - "8000:8000"
+    labels:
+      opstronic.monitor: "true"
+    restart: unless-stopped
+
+  opstronic-agent:
+    image: opstronic/agent:latest
+    container_name: opstronic-agent
+    environment:
+      OPSTRONIC_API_KEY: "PASTE_MY_OPSTRONIC_API_KEY_HERE"
+      OPSTRONIC_BACKEND_URL: "https://opstronic.onrender.com"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+    depends_on:
+      - faulty-app
